@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Carnatic Shruthi Box</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600;700&display=swap');
+
+    :root {
+      --bg: #0a0a0a;
+      --panel: #111;
+      --text: #e0e0e0;
+
+      --c-tanpura: #ff2a2a; 
+      --c-tala: #ff00ff;    
+      --c-aro: #00e5ff;     
+      --c-raga: #76ff03;    
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      position: relative;
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(255, 42, 42, 0.05), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(0, 229, 255, 0.05), transparent 25%);
+    }
+
+    /* HOME SCREEN WRAPPER */
+    #homeScreen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.6s cubic-bezier(0.8, 0, 0.2, 1), opacity 0.5s ease;
+      transform-origin: center;
+      width: 100%;
+    }
+    #homeScreen.hidden {
+      transform: scale(0.9) translateY(-50px);
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+    }
+
+    /* IFRAME VIEWER WRAPPER */
+    #appViewer {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--bg);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.6s cubic-bezier(0.8, 0, 0.2, 1), opacity 0.6s ease;
+      transform: translateY(100vh); /* Start off-screen */
+      opacity: 0;
+      pointer-events: none;
+    }
+    #appViewer.active {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .viewer-header {
+      height: 50px;
+      background: #111;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      padding: 0 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      z-index: 1001;
+    }
+
+.back-btn {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(0,229,255,0.35);
+  color: #00e5ff;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+  backdrop-filter: blur(8px);
+  flex-shrink: 0;
+}
+.back-btn:hover {
+  background: rgba(0,229,255,0.15);
+  border-color: #00e5ff;
+  box-shadow: 0 0 14px rgba(0,229,255,0.5);
+  transform: scale(1.08);
+}
+.back-btn:active { transform: scale(0.93); }
+
+    .viewer-title {
+      flex: 1;
+      text-align: center;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      color: #aaa;
+      letter-spacing: 2px;
+      padding-right: 8px;
+    }
+
+    #toolFrame, #tanpuraFrame, #talaFrame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: transparent;
+    }
+
+
+    /* EXISTING HOME UI CSS */
+    .lang-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 8px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: all 0.3s;
+      z-index: 100;
+    }
+    .lang-toggle:hover {
+      background: rgba(255,255,255,0.15);
+      border-color: #00e5ff;
+      color: #00e5ff;
+    }
+    .lang-toggle:active {
+      transform: scale(0.92);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+      margin-top: 3rem;
+      animation: fadeInDown 1s ease-out;
+    }
+
+    .title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #fff;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px rgba(255,255,255,0.3), 0 0 20px rgba(255,255,255,0.2);
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: #aaa;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+      width: 90%;
+      max-width: 900px;
+      padding: 1rem;
+    }
+
+    .card {
+      background: var(--panel);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease, border-color 0.3s ease;
+      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      animation: zoomIn 0.8s backwards;
+      cursor: pointer;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 0; height: 0;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.4s ease-out, height 0.4s ease-out, opacity 0.4s ease-out;
+      opacity: 0;
+      z-index: 0;
+    }
+
+    .card:hover { transform: translateY(-10px) scale(1.02); }
+    .card:hover::before { width: 300px; height: 300px; opacity: 1; }
+    .card:active {
+      transform: translateY(2px) scale(0.96) !important;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.8) !important;
+      transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.1s ease !important;
+    }
+    .card:active::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: inherit; box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+      border-radius: 20px; z-index: 1;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .card-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      filter: drop-shadow(0 0 15px currentColor);
+      transition: transform 0.4s;
+    }
+
+    .card:hover .card-icon { transform: scale(1.1); }
+
+    .card-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.5rem;
+      letter-spacing: 1px;
+    }
+
+    .card-desc { font-size: 1rem; color: #bbb; line-height: 1.4; }
+
+    .card.tanpura { border-bottom: 4px solid var(--c-tanpura); }
+    .card.tanpura:hover { box-shadow: 0 15px 40px rgba(255, 42, 42, 0.2); border-color: var(--c-tanpura); }
+    .card.tanpura .card-icon { color: var(--c-tanpura); }
+
+    .card.tala { border-bottom: 4px solid var(--c-tala); }
+    .card.tala:hover { box-shadow: 0 15px 40px rgba(255, 0, 255, 0.2); border-color: var(--c-tala); }
+    .card.tala .card-icon { color: var(--c-tala); }
+
+    .card.aro { border-bottom: 4px solid var(--c-aro); }
+    .card.aro:hover { box-shadow: 0 15px 40px rgba(0, 229, 255, 0.2); border-color: var(--c-aro); }
+    .card.aro .card-icon { color: var(--c-aro); }
+
+    .card.raga { border-bottom: 4px solid var(--c-raga); }
+    .card.raga:hover { box-shadow: 0 15px 40px rgba(118, 255, 3, 0.2); border-color: var(--c-raga); }
+    .card.raga .card-icon { color: var(--c-raga); }
+
+    .watermark {
+      margin-top: 3rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      color: #555;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 600;
+      animation: fadeInDown 1.5s ease-out;
+    }
+
+    @media (max-width: 768px) {
+      .header { margin-top: 4rem; margin-bottom: 1.5rem; }
+      .title { font-size: 2rem; }
+      .subtitle { font-size: 0.8rem; letter-spacing: 2px; }
+      .grid-container { grid-template-columns: repeat(2, 1fr); gap: 1rem; padding: 0.5rem; width: 95%; }
+      .card { padding: 1.5rem 0.5rem; border-radius: 15px; }
+      .card-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+      .card-title { font-size: 1rem; letter-spacing: 0px; }
+      .card-desc { font-size: 0.75rem; line-height: 1.2; }
+      .lang-toggle { top: 15px; right: 15px; padding: 6px 15px; font-size: 0.9rem; }
+      .watermark { font-size: 0.75rem; margin-top: 2rem; }
+      .viewer-title { display: none; }
+    }
+
+    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes zoomIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+    .card:nth-child(4) { animation-delay: 0.4s; }
+
+  
+
+    /* Folded Corner "Peeled Off" Effect for Cards */
+    .card {
+      position: relative;
+      overflow: hidden; 
+    }
+
+    /* Pro Ribbon/Sticker */
+    .pro-ribbon, .pro-max-ribbon {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.55rem;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: -2px -2px 5px rgba(0,0,0,0.3);
+      border-top-left-radius: 6px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .pro-ribbon {
+      padding: 3px 6px 5px 12px;
+      background: linear-gradient(135deg, #FFD700, #FDB931);
+      color: #000;
+    }
+
+    .pro-max-ribbon {
+      padding: 3px 6px 5px 10px;
+      background: linear-gradient(135deg, #FF4500, #FF8C00);
+      color: #fff;
+    }
+    /* Crown emoji only — bigger icon, sticker stays original size */
+    .pro-ribbon, .pro-max-ribbon {
+      font-size: 1.3rem;
+      line-height: 1;
+      padding: 3px 5px 4px 5px;
+    }
+
+    /* The Fold Triangle (Peeled corner) */
+    .pro-ribbon::after, .pro-max-ribbon::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      border-width: 0 0 10px 10px; 
+      border-style: solid;
+      border-color: transparent;
+      box-shadow: -1px -1px 2px rgba(0,0,0,0.4);
+    }
+
+    .pro-ribbon::after {
+      border-bottom-color: var(--panel); 
+      border-left-color: #b38f00; 
+    }
+
+    .pro-max-ribbon::after {
+      border-bottom-color: var(--panel); 
+      border-left-color: #a62d00; 
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- APP VIEWER IFRAME -->
+  <div id="appViewer">
+    <div class="viewer-header">
+      <button class="back-btn" onclick="closeViewer()" title="Home">🏠</button>
+      <div class="viewer-title" id="viewerTitle">Carnatic Shruthi Box</div>
+      <div id="tpBgBadge" style="display:none;align-items:center;font-size:0.62rem;color:#ffd700;background:rgba(196,154,56,0.15);border:1px solid rgba(196,154,56,0.4);border-radius:10px;padding:3px 8px;white-space:nowrap;margin-left:4px;flex-shrink:0;">🎵 Shruthi is playing</div>
+    </div>
+    <!-- Persistent frames: stay loaded so audio never stops -->
+    <iframe id="tanpuraFrame" allow="microphone" style="display:none;flex:1;width:100%;border:none;background:transparent;"></iframe>
+    <iframe id="talaFrame"    allow="microphone" style="display:none;flex:1;width:100%;border:none;background:transparent;"></iframe>
+    <!-- Generic frame for aro/raga (no background audio needed) -->
+    <iframe id="toolFrame"    allow="microphone" style="display:none;flex:1;width:100%;border:none;background:transparent;"></iframe>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div id="homeScreen">
+    <button class="lang-toggle" id="btnLang" onclick="toggleLang()">ಕನ್ನಡ</button>
+
+    <div class="header">
+      <div class="title" id="tTitle">Carnatic Shruthi Box</div>
+      <div class="subtitle" id="tSub">Music Studio for Classical Musicians</div>
+    </div>
+
+    <div class="grid-container">
+      <a class="card tanpura" data-url="tanpura.html" data-title="Digital Tanpura" onclick="openViewer(this)">
+        <div class="card-content">
+          <div class="card-icon">🪕</div>
+          <div class="card-title" id="tTanpura">Digital Tanpura</div>
+          <div class="card-desc" id="dTanpura">High-fidelity Shruti Box with polyphonic strings and pitch-perfect drone.</div>
+        </div>
+        <div class="pro-ribbon">👑</div>
+      </a>
+
+      <a class="card tala" data-url="tala.html" data-title="Tala Engine" onclick="openViewer(this)">
+        <div class="card-content">
+          <div class="card-icon">🪘</div>
+          <div class="card-title" id="tTala">Tala Engine</div>
+          <div class="card-desc" id="dTala">Advanced Carnatic rhythm generator with authentic Mridangam beats.</div>
+        </div>
+        <div class="pro-ribbon">👑</div>
+      </a>
+
+      <a class="card aro" data-url="aro.html" data-title="Raga Engine" onclick="openViewer(this)">
+        <div class="card-content">
+          <div class="card-icon">🎹</div>
+          <div class="card-title" id="tAro">Raga Engine</div>
+          <div class="card-desc" id="dAro">Interactive Arohana & Avarohana playback with 72 Melakarta integration.</div>
+        </div>
+        <div class="pro-max-ribbon">👑</div>
+      </a>
+
+      <a class="card raga" data-url="raga.html" data-title="Pitch Finder & Raga AI" onclick="openViewer(this)">
+        <div class="card-content">
+          <div class="card-icon">🎙️</div>
+          <div class="card-title" id="tRaga">Pitch & Raga Finder</div>
+          <div class="card-desc" id="dRaga">Real-time vocal pitch tracking, Gamaka filtering, Raga & Krithi recognition.</div>
+        </div>
+        <div class="pro-max-ribbon">👑</div>
+      </a>
+    </div>
+
+    <div class="watermark" id="tWater">Designed & Developed by Subrahmanya Sripadu</div>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        btn: "ಕನ್ನಡ",
+        title: "Carnatic Shruthi Box",
+        sub: "Music Studio for Classical Musicians",
+        tTanpura: "Digital Tanpura",
+        dTanpura: "High-fidelity Shruti Box with polyphonic strings and pitch-perfect drone.",
+        tTala: "Tala Engine",
+        dTala: "Advanced Carnatic rhythm generator with authentic Mridangam beats.",
+        tAro: "Raga Engine",
+        dAro: "Interactive Arohana & Avarohana playback with 72 Melakarta integration.",
+        tRaga: "Pitch Finder & Raga AI",
+        dRaga: "Real-time vocal pitch tracking, Gamaka filtering, Raga and Krithi recognition.",
+        tWater: "Designed & Developed by Subrahmanya Sripadu",
+        btnBackTxt: "Home"
+      },
+      kn: {
+        btn: "English",
+        title: "ಕರ್ನಾಟಕ ಸಂಗೀತ ಶೃತಿ ಪೆಟ್ಟಿಗೆ",
+        sub: "ಶಾಸ್ತ್ರೀಯ ಸಂಗೀತಗಾರರಿಗಾಗಿ",
+        tTanpura: "ಡಿಜಿಟಲ್ ತಂಬೂರಿ",
+        dTanpura: "ಹೈ-ಫಿಡೆಲಿಟಿ ಶೃತಿ ಬಾಕ್ಸ್, ಪಾಲಿಫೋನಿಕ್ ತಂತಿಗಳು ಮತ್ತು ನಿಖರವಾದ ನಾದ.",
+        tTala: "ತಾಳ ಎಂಜಿನ್",
+        dTala: "ಅಧಿಕೃತ ಮೃದಂಗ ನಾದಗಳೊಂದಿಗೆ ಸುಧಾರಿತ ಕರ್ನಾಟಕ ಲಯ ಉತ್ಪಾದಕ.",
+        tAro: "ರಾಗ ಎಂಜಿನ್",
+        dAro: "72 ಮೇಳಕರ್ತ ರಾಗಗಳೊಂದಿಗೆ ಇಂಟರಾಕ್ಟಿವ್ ಆರೋಹಣ ಮತ್ತು ಅವರೋಹಣ ಪ್ಲೇಬ್ಯಾಕ್.",
+        tRaga: "ಶೃತಿ ಮತ್ತು ರಾಗ ಶೋಧಕ",
+        dRaga: "ನೈಜ-ಸಮಯದ ಶೃತಿ ಟ್ರ್ಯಾಕಿಂಗ್, ಗಮಕ ಫಿಲ್ಟರಿಂಗ್, ರಾಗ ಮತ್ತು ಕೃತಿ ಗುರುತಿಸುವಿಕೆ.",
+        tWater: "ವಿನ್ಯಾಸ ಮತ್ತು ಅಭಿವೃದ್ಧಿ: ಸುಬ್ರಹ್ಮಣ್ಯ ಶ್ರೀಪಾದು",
+        btnBackTxt: "ಮುಖಪುಟ"
+      }
+    };
+
+    let lang = 'en';
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'kn' : 'en';
+      const t = I18N[lang];
+
+      document.getElementById('btnLang').textContent = t.btn;
+      document.getElementById('tTitle').textContent = t.title;
+      document.getElementById('tSub').textContent = t.sub;
+      document.getElementById('tTanpura').textContent = t.tTanpura;
+      document.getElementById('dTanpura').textContent = t.dTanpura;
+      document.getElementById('tTala').textContent = t.tTala;
+      document.getElementById('dTala').textContent = t.dTala;
+      document.getElementById('tAro').textContent = t.tAro;
+      document.getElementById('dAro').textContent = t.dAro;
+      document.getElementById('tRaga').textContent = t.tRaga;
+      document.getElementById('dRaga').textContent = t.dRaga;
+      document.getElementById('tWater').textContent = t.tWater;
+      document.getElementById('btnBackTxt').textContent = t.btnBackTxt;
+
+      if(lang === 'kn') {
+        document.getElementById('tTitle').style.fontFamily = "'Rajdhani', sans-serif";
+        document.querySelectorAll('.card-title').forEach(el => el.style.fontFamily = "'Rajdhani', sans-serif");
+      } else {
+        document.getElementById('tTitle').style.fontFamily = "'Orbitron', sans-serif";
+        document.querySelectorAll('.card-title').forEach(el => el.style.fontFamily = "'Orbitron', sans-serif");
+      }
+    }
+
+    // Single-Page App Logic
+    // Track which persistent frames are loaded
+    const _loaded = { tanpura: false, tala: false };
+
+    function _hideAllFrames() {
+      ['tanpuraFrame','talaFrame','toolFrame'].forEach(id => {
+        const f = document.getElementById(id);
+        if(f) f.style.display = 'none';
+      });
+    }
+
+    function _tpMsg(msg) {
+      const tp = document.getElementById('tanpuraFrame');
+      if (_loaded.tanpura && tp && tp.contentWindow) {
+        try { tp.contentWindow.postMessage(msg, '*'); } catch(e) {}
+      }
+    }
+
+    function _showBadge(show) {
+      const b = document.getElementById('tpBgBadge');
+      if (b) b.style.display = show ? 'flex' : 'none';
+    }
+
+    function openViewer(element) {
+      const url       = element.getAttribute('data-url');
+      const toolTitle = element.getAttribute('data-title');
+      setTimeout(() => {
+        document.getElementById('viewerTitle').textContent = toolTitle;
+        _hideAllFrames();
+
+        if (url === 'tanpura.html') {
+          // ── Tanpura screen ──
+          const fr = document.getElementById('tanpuraFrame');
+          if (!_loaded.tanpura) { fr.src = url; _loaded.tanpura = true; }
+          fr.style.display = 'block';
+          _showBadge(false);
+
+        } else if (url === 'tala.html') {
+          // ── Tala screen — tanpura keeps playing in background ──
+          // Pre-load tanpura silently if not already loaded
+          if (!_loaded.tanpura) {
+            document.getElementById('tanpuraFrame').src = 'tanpura.html';
+            _loaded.tanpura = true;
+          }
+          const fr = document.getElementById('talaFrame');
+          if (!_loaded.tala) { fr.src = url; _loaded.tala = true; }
+          fr.style.display = 'block';
+          _tpMsg('resume');          // resume tanpura if it was paused by aro/raga
+          _showBadge(true);          // show "Shruthi is playing" badge
+
+        } else {
+          // ── Aro / Raga — pause tanpura ──
+          _tpMsg('pause');
+          _showBadge(false);
+          const fr = document.getElementById('toolFrame');
+          fr.src = url;
+          fr.style.display = 'block';
+        }
+
+        document.getElementById('homeScreen').classList.add('hidden');
+        document.getElementById('appViewer').classList.add('active');
+      }, 150);
+    }
+
+    function closeViewer() {
+      // Slide down animation
+      document.getElementById('appViewer').classList.remove('active');
+      document.getElementById('homeScreen').classList.remove('hidden');
+
+      // Only clear the generic toolFrame (aro/raga) — tanpura & tala keep running
+      setTimeout(() => {
+        document.getElementById('toolFrame').src = 'about:blank';
+        _hideAllFrames();
+        // Notify tanpura it's backgrounded (still plays audio, just hidden)
+        _tpMsg('pause');
+        _showBadge(false);
+      }, 600);
+    }
+  </script>
+</body>
+</html>
